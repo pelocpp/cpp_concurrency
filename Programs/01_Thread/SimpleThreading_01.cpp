@@ -1,5 +1,6 @@
 // ===========================================================================
-// Simple Threading Demo (std::thread basics) // SimpleThreading_01.cpp
+// SimpleThreading_01.cpp
+// Simple Threading Demo (std::thread basics / join)
 // ===========================================================================
 
 #include "../Logger/Logger.h"
@@ -9,7 +10,7 @@
 #include <iostream>
 #include <thread> 
 
-namespace SimpleThreading01 {
+namespace {
 
     /*
      *  std::thread basics
@@ -17,7 +18,7 @@ namespace SimpleThreading01 {
 
     constexpr std::size_t NumIterations{ 5 };
 
-    static void function(int value) {
+    void function(int value) {
 
         std::thread::id tid{ std::this_thread::get_id() };
         Logger::log(std::cout, "tid:  ", tid);
@@ -30,7 +31,7 @@ namespace SimpleThreading01 {
         Logger::log(std::cout, "Done Thread.");
     }
 
-    static void test_01() {
+    void test() {
 
         Logger::log(std::cout, "Begin");
 
@@ -45,34 +46,11 @@ namespace SimpleThreading01 {
 
         Logger::log(std::cout, "Done.");
     }
-
-    static void test_02() {
-
-        Logger::log(std::cout, "Begin");
-
-        std::thread::id mainTID{ std::this_thread::get_id() };
-        Logger::log(std::cout, "main: ", mainTID);
-
-        std::thread t1{ function, 1 };
-        std::thread t2{ function, 2 };
-
-        t1.detach();
-        t2.detach();
-
-        Logger::log(std::cout, "Done.");
-
-        using namespace std::chrono_literals;
-        std::this_thread::sleep_for(6s);
-
-        Logger::log(std::cout, "Done Again.");
-    }
 }
 
-void test_simple_threading_01()
+void simple_threading_01()
 {
-    using namespace SimpleThreading01;
-    test_01();
-    test_02();
+    test();
 }
 
 // ===========================================================================

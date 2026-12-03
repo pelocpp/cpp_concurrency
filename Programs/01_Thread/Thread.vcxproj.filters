@@ -7,6 +7,9 @@
     <ClCompile Include="SimpleThreading_01.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="SimpleThreading_03.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="SimpleThreading_02.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

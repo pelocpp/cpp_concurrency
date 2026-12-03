@@ -5,11 +5,11 @@
 #pragma once
 
 #include <chrono>
+#include <cstddef>
 #include <ctime>
 #include <iostream>
 #include <map>
 #include <mutex>
-#include <sstream>
 #include <syncstream>
 #include <thread> 
 
@@ -25,6 +25,7 @@ public:
         return s_loggingEnabled;
     }
 
+private:
     template<typename ... TArgs>
     static void logInternal(std::ostream& os, TArgs&& ...args)
     {
@@ -32,6 +33,7 @@ public:
         ((syncStream << getPrefix() << '\t') << ... << std::forward<TArgs>(args)) << '\n';
     }
 
+public:
     // log conditionally
     template<typename ... TArgs>
     static void log(std::ostream& os, TArgs&& ...args)
@@ -49,15 +51,14 @@ public:
         logInternal(os, std::forward<TArgs>(args)...);
     }
 
-    static size_t readableTID(const std::thread::id id)
+    static std::size_t readableTID(const std::thread::id id)
     {
         std::lock_guard<std::mutex> guard{ s_mutexIds };
-        if (s_mapIds.find(id) == s_mapIds.end()) {
-            s_nextIndex++;
-            s_mapIds[id] = s_nextIndex;
+        auto [it, inserted] = s_mapIds.try_emplace(id, s_nextIndex + 1);
+        if (inserted) {
+            ++s_nextIndex;
         }
-
-        return s_mapIds[id];
+        return it->second;
     }
 
     static void startWatch() {
@@ -79,19 +80,16 @@ public:
 private:
     static std::string getPrefix()
     {
-        std::stringstream ss;
         std::thread::id currentThreadId{ std::this_thread::get_id() };
-        size_t tid{ readableTID(currentThreadId) };
-        std::string prefix{ "[" + std::to_string(tid) + "]: " };
-        ss << prefix;
-        return ss.str();
+        std::size_t tid{ readableTID(currentThreadId) };
+        return "[" + std::to_string(tid) + "]: ";
     }
 
     // Inline static definitions to avoid missing-symbol linker errors
-    // when this header is included in multiple translation units
-    // Requires C++17 (inline variables).
+    // when this header is included in multiple translation units;
+    // requires C++20 due to std::osyncstream,
     inline static std::chrono::steady_clock::time_point s_begin;
-    inline static bool s_loggingEnabled{ true };
+    inline static std::atomic<bool> s_loggingEnabled{ true };
     inline static std::mutex s_mutexIds;
     inline static std::map<std::thread::id, std::size_t> s_mapIds;
     inline static std::size_t s_nextIndex{ 0 };

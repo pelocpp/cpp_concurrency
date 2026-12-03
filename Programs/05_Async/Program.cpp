@@ -2,15 +2,17 @@
 // Program.cpp - std::async
 // ===========================================================================
 
-void test_async_01();
-void test_async_02();
-void test_async_03();
+void async_01();
+void async_02();
+void async_03();
+void async_04();
 
 int main()
 {
-    test_async_01();
-    test_async_02();
-    test_async_03();
+    async_01();
+    async_02();
+    async_03();
+    async_04();
     return 0;
 }
 

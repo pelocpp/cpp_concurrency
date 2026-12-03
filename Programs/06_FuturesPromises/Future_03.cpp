@@ -7,7 +7,7 @@
 #include <future>
 #include <iostream>
 
-namespace PromisesAndFutures03 {
+namespace {
 
     static void test()
     {
@@ -86,9 +86,8 @@ namespace PromisesAndFutures03 {
     }
 }
 
-void test_future_promise_03()
+void future_promise_03()
 {
-    using namespace PromisesAndFutures03;
     test();
 }
 

@@ -145,9 +145,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Async_01.cpp" />
+    <ClCompile Include="Async_03.cpp" />
     <ClCompile Include="Async_02.cpp" />
     <ClCompile Include="Program.cpp" />
-    <ClCompile Include="Async_03.cpp" />
+    <ClCompile Include="Async_04.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Readme.md" />

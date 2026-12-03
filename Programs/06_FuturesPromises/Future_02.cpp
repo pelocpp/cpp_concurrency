@@ -116,7 +116,7 @@ namespace PromisesAndFutures02 {
     }
 }
 
-void test_future_promise_02()
+void future_promise_02()
 {
     using namespace PromisesAndFutures02;
     test_shared_future_01();
