@@ -6,11 +6,12 @@
 
 #include "../Logger/Logger.h"
 
-#include <condition_variable>  // for std::condition_variable
-#include <cstddef>             // for std::size_t
-#include <mutex>               // for std::mutex
-#include <utility>             // for std::move
-#include <queue>               // for std::queue
+#include <condition_variable>  // for 'std::condition_variable'
+#include <cstddef>             // for 'std::size_t'
+#include <iostream>            // for 'std::cout'
+#include <mutex>               // for 'std::mutex'
+#include <queue>               // for 'std::queue'
+#include <utility>             // for 'std::move'
 
 namespace ProducerConsumerQueue
 {
@@ -22,7 +23,7 @@ namespace ProducerConsumerQueue
 
         mutable std::mutex m_mutex;
 
-        // Monitor Concept (Dijkstra)
+        // Monitor Concept (Hoare and Brinch Hansen)
         std::condition_variable m_conditionIsEmpty;
         std::condition_variable m_conditionIsFull;
 
@@ -107,12 +108,14 @@ namespace ProducerConsumerQueue
 
         bool empty() const
         {
+            // returned value can be stale the moment the lock is released
             std::lock_guard<std::mutex> guard{ m_mutex };
             return m_data.empty();
         }
 
         std::size_t size() const
         {
+            // returned value can be stale the moment the lock is released
             std::lock_guard<std::mutex> guard{ m_mutex };
             return m_data.size();
         }

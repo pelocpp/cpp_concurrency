@@ -2,19 +2,19 @@
 // Program.cpp - Wait and Notify - std::condition_variable
 // ===========================================================================
 
-extern void test_condition_variable_01();
-extern void test_condition_variable_02();
+extern void condition_variable_01();
+extern void condition_variable_02();
 
-extern void test_atomic_variable_wait_notify_01();
-extern void test_atomic_variable_wait_notify_02();
+extern void atomic_variable_wait_notify_01();
+extern void atomic_variable_wait_notify_02();
 
 int main()
 {
-    test_condition_variable_01();
-    test_condition_variable_02();
+    //condition_variable_01();
+    //condition_variable_02();
 
-    test_atomic_variable_wait_notify_01();
-    test_atomic_variable_wait_notify_02();
+    atomic_variable_wait_notify_01();
+    //atomic_variable_wait_notify_02();
 
     return 0;
 }

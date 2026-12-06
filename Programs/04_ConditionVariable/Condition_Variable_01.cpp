@@ -10,36 +10,36 @@
 
 #include "../Logger/Logger.h"
 
-namespace SimpleConditionVariableDemo
-{
-    static std::mutex mutex;
+namespace {
 
-    static std::condition_variable condition;
+    std::mutex dataMutex;
 
-    static bool data{ false };
+    std::condition_variable condition;
 
-    static void consume()
+    bool data{ false };
+
+    void consume()
     {
         Logger::log(std::cout, "Function Consume:");
 
         {
-            std::unique_lock<std::mutex> guard{ mutex };
+            std::unique_lock<std::mutex> guard{ dataMutex };
 
             condition.wait(
                 guard,
                 [] () {
-                    Logger::log(std::cout, "  ... check for data being present: ", data == true);
-                    return data == true;
+                    Logger::log(std::cout, "  ... check for data being present: ", data);
+                    return data;
                 }
             );
         }
 
         Logger::log(std::cout, "Data has been consumed ...");
 
-        Logger::log(std::cout, "Done Thread ");
+        Logger::log(std::cout, "Done Thread Consumer.");
     }
 
-    static void produce()
+    void produce()
     {
         Logger::log(std::cout, "Function Produce:");
 
@@ -47,7 +47,7 @@ namespace SimpleConditionVariableDemo
         std::this_thread::sleep_for(std::chrono::milliseconds{ 5000 });
 
         {
-            std::lock_guard<std::mutex> guard{ mutex };
+            std::lock_guard<std::mutex> guard{ dataMutex };
 
             data = true;
         }
@@ -56,10 +56,10 @@ namespace SimpleConditionVariableDemo
 
         condition.notify_one();
 
-        Logger::log(std::cout, "Done Thread ");
+        Logger::log(std::cout, "Done Thread Producer.");
     }
 
-    static void test()
+    void test()
     {
         Logger::log(std::cout, "Function Main:");
 
@@ -73,9 +73,8 @@ namespace SimpleConditionVariableDemo
     }
 }
 
-void test_condition_variable_01()
+void condition_variable_01()
 {
-    using namespace SimpleConditionVariableDemo;
     test();
 }
 

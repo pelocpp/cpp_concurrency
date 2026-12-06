@@ -10,26 +10,26 @@
 #include <mutex> 
 #include <thread> 
 
-namespace ConditionVariableDemo
-{
-    static constexpr long NumIterations{ 5 };
+namespace {
 
-    static std::mutex mutex;
+    constexpr long NumIterations{ 5 };
 
-    static std::condition_variable condition;
+    std::mutex dataMutex;
 
-    static void function()
+    std::condition_variable condition;
+
+    void function()
     {
         std::thread::id tid{ std::this_thread::get_id() };
         Logger::log(std::cout, "TID:  ", tid);
 
-        std::unique_lock<std::mutex> guard{ mutex };
+        std::unique_lock<std::mutex> guard{ dataMutex };
         condition.wait(guard);
 
         Logger::log(std::cout, "Done Thread ", tid);
     }
 
-    static void test()
+    void test()
     {
         std::thread::id mainTID{ std::this_thread::get_id() };
         Logger::log(std::cout, "Begin Main: ", mainTID);
@@ -52,9 +52,8 @@ namespace ConditionVariableDemo
     }
 }
 
-void test_condition_variable_02()
+void condition_variable_02()
 {
-    using namespace ConditionVariableDemo;
     test();
 }
 

@@ -6,12 +6,12 @@
 
 #include "../Logger/Logger.h"
  
-#include <mutex>     // for std::mutex
-#include <semaphore> // for std::counting_semaphore
-#include <cstdlib>   // for std::malloc / std::free
-#include <new>       // for placement new
-#include <utility>   // for std::move
 #include <cstddef>   // for std::size_t
+#include <cstdlib>   // for std::malloc / std::free
+#include <mutex>     // for std::mutex
+#include <new>       // for placement new
+#include <semaphore> // for std::counting_semaphore
+#include <utility>   // for std::move
 
 namespace ProducerConsumerQueue
 {
@@ -19,8 +19,6 @@ namespace ProducerConsumerQueue
     class BlockingQueue
     {
     private:
-        T* m_data;
-
         std::size_t m_size;
         std::size_t m_pushIndex;
         std::size_t m_popIndex;
@@ -28,6 +26,7 @@ namespace ProducerConsumerQueue
         std::counting_semaphore<QueueSize> m_emptySlots;
         std::counting_semaphore<QueueSize> m_fullSlots;
 
+        T* m_data;
         mutable std::mutex m_mutex;
 
     public:
@@ -40,6 +39,7 @@ namespace ProducerConsumerQueue
             m_fullSlots{ 0 },
             m_data{ static_cast<T*>(std::malloc(sizeof(T) * QueueSize)) }
         {
+            static_assert(QueueSize > 0);  // QueueSize == 0 gives malloc(0) and a semaphore that never releases
             Logger::log(std::cout, "Using Blocking Queue with Semaphores");
         }
 
@@ -73,7 +73,7 @@ namespace ProducerConsumerQueue
             {
                 std::lock_guard<std::mutex> guard{ m_mutex };
 
-                new (m_data + m_pushIndex) T{ item };
+                new (m_data + m_pushIndex) T(item);
 
                 ++m_pushIndex;
                 m_pushIndex = m_pushIndex % QueueSize;
@@ -109,7 +109,7 @@ namespace ProducerConsumerQueue
             {
                 std::lock_guard<std::mutex> guard{ m_mutex };
 
-                item = m_data[m_popIndex];
+                item = std::move(m_data[m_popIndex]);
                 m_data[m_popIndex].~T();
 
                 ++m_popIndex;
@@ -124,12 +124,14 @@ namespace ProducerConsumerQueue
 
         bool empty() const
         {
+            // returned value can be stale the moment the lock is released
             std::lock_guard<std::mutex> guard{ m_mutex };
             return m_size == 0;
         }
 
         std::size_t size() const
         {
+            // returned value can be stale the moment the lock is released
             std::lock_guard<std::mutex> guard{ m_mutex };
             return m_size;
         }

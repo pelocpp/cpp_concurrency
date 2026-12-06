@@ -8,56 +8,59 @@
 #include <future>
 #include <thread> 
 
-static void test_atomic_variable()
-{
-    using namespace std::literals;
+namespace {
 
-    constexpr std::size_t MaxTasks{ 10 };
-
-    std::atomic<bool>         allTasksCompleted{ false };
-    std::atomic<std::size_t>  completion_count;
-    std::future<void>         taskFutures[MaxTasks]{};
-    std::atomic<std::size_t>  outstandingTaskCount{ MaxTasks };
-
-    // spawn several tasks which take different amounts of time,
-    // decrement the outstanding task count, when thread finishes
-    for (std::size_t seconds{ 5 }; auto& taskFuture : taskFutures)
+    void test_atomic_variable()
     {
-        taskFuture = std::async(
+        using namespace std::literals;
 
-            [&](std::size_t seconds) {
+        constexpr std::size_t MaxTasks{ 10 };
 
-                std::thread::id tid{ std::this_thread::get_id() };
-                Logger::log(std::cout, "Running ... [", tid, "]");
+        std::atomic<bool>         allTasksCompleted{ false };
+        std::atomic<std::size_t>  completion_count;
+        std::future<void>         taskFutures[MaxTasks]{};
+        std::atomic<std::size_t>  outstandingTaskCount{ MaxTasks };
 
-                std::this_thread::sleep_for(std::chrono::seconds{ seconds });
+        // spawn several tasks which take different amounts of time,
+        // decrement the outstanding task count, when thread finishes
+        for (std::size_t seconds{ 5 }; auto& taskFuture : taskFutures)
+        {
+            taskFuture = std::async(
 
-                ++completion_count;
+                [&](std::size_t seconds) {
 
-                --outstandingTaskCount;
+                    std::thread::id tid{ std::this_thread::get_id() };
+                    Logger::log(std::cout, "Running ... [", tid, "]");
 
-                // when the task count falls to zero, notify the waiter (main thread)
-                if (outstandingTaskCount.load() == 0)
-                {
-                    allTasksCompleted = true;
-                    allTasksCompleted.notify_one();
-                }
+                    std::this_thread::sleep_for(std::chrono::seconds{ seconds });
 
-                Logger::log(std::cout, "Done.");
+                    ++completion_count;
 
-            },
-            seconds
-        );
+                    --outstandingTaskCount;
 
-        ++seconds;
+                    // when the task count falls to zero, notify the waiter (main thread)
+                    if (outstandingTaskCount.load() == 0)
+                    {
+                        allTasksCompleted = true;
+                        allTasksCompleted.notify_one();
+                    }
+
+                    Logger::log(std::cout, "Done.");
+
+                },
+                seconds
+            );
+
+            ++seconds;
+        }
+
+        allTasksCompleted.wait(false);
+
+        Logger::log(std::cout, "Tasks completed: ", completion_count);
     }
-
-    allTasksCompleted.wait(false);
-
-    Logger::log(std::cout, "Tasks completed: ", completion_count);
 }
 
-void test_atomic_variable_wait_notify_02()
+void atomic_variable_wait_notify_02()
 {
     Logger::log(std::cout, "Start:");
     test_atomic_variable();

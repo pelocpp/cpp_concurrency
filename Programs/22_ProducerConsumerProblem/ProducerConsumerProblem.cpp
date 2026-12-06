@@ -5,9 +5,13 @@
 #include "BlockingQueue.h"
 // #include "BlockingQueueEx.h"
 
-#include <iostream>
+#include <iostream>  // for 'std::cout'
+#include <thread>    // for 'std::thread', 'std::this_thread'
+#include <string>    // for 'std::string'
+#include <chrono>    // for 'std::chrono'
+#include <utility>   // for 'std::move'
 
-constexpr int NumIterations{ 10 };
+constexpr std::size_t NumIterations{ 10 };
 
 constexpr std::chrono::milliseconds SleepTimeConsumer{ 120 };
 constexpr std::chrono::milliseconds SleepTimeProducer{  80 };
@@ -26,7 +30,7 @@ void test_thread_safe_blocking_queue_01()
     {
         constexpr std::size_t QueueSize{ 1 };
         BlockingQueue<int, QueueSize> queue;
-        int value;
+        int value{};
         queue.pop(value);   // should block
     }
 }
@@ -60,8 +64,8 @@ void test_thread_safe_blocking_queue_02()
 
         for (int i{ 1 }; i <= NumIterations; ++i)
         {
-            std::this_thread::sleep_for(std::chrono::milliseconds{ SleepTimeConsumer });
-            int value;
+            std::this_thread::sleep_for(SleepTimeConsumer);
+            int value{};
             queue.pop(value);
             Logger::log(std::cout, "Popped  ", value);
         }
@@ -91,11 +95,9 @@ public:
 
         while (true) {
 
-            std::this_thread::sleep_for(
-                std::chrono::milliseconds{ SleepTimeConsumer }
-            );
+            std::this_thread::sleep_for(SleepTimeConsumer);
 
-            T value;
+            T value{};
             m_queue.pop(value);
 
             Logger::log(std::cout, "Popped ", value);
@@ -121,9 +123,7 @@ public:
 
         while (true) {
 
-            std::this_thread::sleep_for(
-                std::chrono::milliseconds{ SleepTimeProducer }
-            );
+            std::this_thread::sleep_for(SleepTimeProducer);
 
             m_queue.push(elem);
 
@@ -140,8 +140,8 @@ void test_thread_safe_blocking_queue_03()
 
     ProducerConsumerQueue::BlockingQueue<int, QueueSize> queue{ };
 
-    Consumer c{ queue };
-    Producer p{ queue };
+    Consumer<int, QueueSize> c{ queue };
+    Producer<int, QueueSize> p{ queue };
 
     std::thread producer([&] () {
 
@@ -171,20 +171,20 @@ void test_thread_safe_blocking_queue_04()
 
     ProducerConsumerQueue::BlockingQueue<int, QueueSize> queue{ };
 
-    Consumer<int> consumer{ queue };
-    Producer<int> producer{ queue };
+    Consumer<int, QueueSize> consumer{ queue };
+    Producer<int, QueueSize> producer{ queue };
 
-    auto producerProcedure = [&]() {
+    auto producerProcedure = [&] {
         Logger::log(std::cout, "Producer");
         producer.produce();
         Logger::log(std::cout, "Producer Done.");
-        };
+    };
 
-    auto consumerProcedure = [&]() {
+    auto consumerProcedure = [&] {
         Logger::log(std::cout, "Consumer");
         consumer.consume();
         Logger::log(std::cout, "Consumer Done.");
-        };
+    };
 
     std::thread producer1(producerProcedure);
     std::thread producer2(producerProcedure);
@@ -215,7 +215,7 @@ private:
     std::string m_name;
 
 public:
-    Person() {}
+    Person() = default;
 
     Person(const std::string& name) : m_name{ name }
     { 
@@ -284,7 +284,7 @@ void test_thread_safe_blocking_queue_05()
     queue.push(Person{ "Sepp" });
     queue.push(Person{ "Franz" });
 
-    Person p;
+    Person p{};
     queue.pop(p);
     queue.pop(p);
     queue.pop(p);
@@ -296,8 +296,8 @@ void test_thread_safe_blocking_queue_06()
 
     ProducerConsumerQueue::BlockingQueue<Person, QueueSize> queue{ };
 
-    Consumer<Person> consumer{ queue };
-    Producer<Person> producer{ queue };
+    Consumer<Person, QueueSize> consumer{ queue };
+    Producer<Person, QueueSize> producer{ queue };
 
     auto producerProcedure = [&]() {
         Logger::log(std::cout, "Producer");
@@ -329,8 +329,6 @@ void test_thread_safe_blocking_queue_06()
 
     Logger::log(std::cout, "Done.");
 }
-
-// ===========================================================================
 
 // ===========================================================================
 // End-of-File
