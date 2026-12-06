@@ -3,6 +3,7 @@
 // ===========================================================================
 
 #include "../Logger/Logger.h"
+#include "../Logger/ScopedTimer.h"
 
 #include <chrono>
 #include <future>
@@ -14,20 +15,21 @@ namespace {
 
     void test() {
 
-        Logger::log(std::cout, "Start std::async:");
+        Logger::log(std::cout, "Start");
 
         auto lambda =
-            []() {
-            Logger::log(std::cout, "Starting thread ...");
-            std::this_thread::sleep_for(std::chrono::seconds{ 5 });
-            return 123;
+            [] {
+                Logger::log(std::cout, "thread is running ...");
+                std::this_thread::sleep_for(std::chrono::milliseconds{ 7500 });
+                Logger::log(std::cout, "thread exits ...");
+                return 123;
         };
 
         std::future<int> futureResult = std::async(std::launch::async, lambda);
 
-        Logger::log(std::cout, "waiting");
+        Logger::log(std::cout, "waiting ...");
 
-        std::future_status status;
+        std::future_status status{};
 
         do
         {
@@ -46,7 +48,7 @@ namespace {
                 Logger::log(std::cout, "Ready");
                 break;
             }
-        } while (status != std::future_status::ready);
+        } while (status  == std::future_status::timeout);
 
         auto result = futureResult.get();
 
@@ -56,6 +58,8 @@ namespace {
 
 void async_02()
 {
+    ScopedTimer watch;
+
     test();
 }
 

@@ -144,10 +144,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Future_01.cpp" />
-    <ClCompile Include="Future_02.cpp" />
+    <ClCompile Include="Future_Promise_01.cpp" />
+    <ClCompile Include="Future_Promise_02.cpp" />
     <ClCompile Include="Program.cpp" />
-    <ClCompile Include="Future_03.cpp" />
+    <ClCompile Include="Future_Promise_03.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Futures.png" />

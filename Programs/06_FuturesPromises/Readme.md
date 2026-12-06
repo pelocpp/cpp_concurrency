@@ -31,9 +31,9 @@
 
 #### Quellcode
 
-[*Future_01.cpp*](Future_01.cpp).<br />
-[*Future_02.cpp*](Future_02.cpp).<br />
-[*Future_03.cpp*](Future_03.cpp).
+[*Future_Promise_01.cpp*](Future_Promise_01.cpp).<br />
+[*Future_Promise_02.cpp*](Future_Promise_02.cpp).<br />
+[*Future_Promise_03.cpp*](Future_Promise_03.cpp).
 
 ---
 
@@ -60,20 +60,20 @@ Daran können mit Hilfe der `set_value`-Methode Resultate vom Thread zum Thread-E
 
 Ein einfaches Beispiel skizziert den Ablauf eines Multithreading-Szenarios mit `Future`- und `Promise`-Objekt.
 
-Beachten Sie dabei: Ein `Promise`-Objekt kann nicht *per value* an eine andere Funktion übergeben werden.
-Klassische Zeiger oder *RValue*-Referenzen sind ein gangbarer Weg.
+Beachten Sie dabei: Ein `Promise`-Objekt kann nicht *per value* an eine andere Funktion übergeben werden,
+sie müssen verschoben werden (`std::move`).
 
 ---
 
 ## Klasse `std::shared_future<>` <a name="link4"></a>
 
-Ein `std::shared_future` Objekt dient dazu, mehrere Threads zurselben Zeit aufzuwecken (*signal*).
+Ein `std::shared_future` Objekt kann dazu dienen, mehrere Threads zurselben Zeit aufzuwecken (*Signal* Prinzip).
 
-Das Beispiel aus dem Repository definiert zwei Lambda-Methoden, die für eine parallele Ausführung gedacht sind.
+Das Beispiel aus dem Repository definiert zwei Lambda-Objekte, die für eine parallele Ausführung gedacht sind.
 Am Anfang der jeweiligen Lambda-Methode kommt ein Aufruf von `set_value` zum Einsatz, um dem Haupthread zu signalisieren,
 dass die Sekundärthreads mit ihrer Ausführung begonnen haben.
 
-Danach kommt ein Aufruf von `get` zum Zuge, dieser wird an einem `Future`-Objekt ausgeführt.
+Danach kommt ein Aufruf von `get` zum Zuge, dieser wird an einem `std::shared_future`-Objekt ausgeführt.
 
 Bei der Zugriffsklausel der Lambda-Methoden beachte man:
 
